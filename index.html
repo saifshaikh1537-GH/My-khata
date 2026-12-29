@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b45"><link rel="manifest" href="manifest.json">
+<title>My Khata</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#18251d;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#176b45;color:#fff;padding:21px 17px;border-radius:0 0 20px 20px}h1{margin:0;font-size:24px}main{max-width:760px;margin:auto;padding:14px}
+.card{background:white;border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #00000008}
+label{display:block;font-size:13px;color:#66736b;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #dce5de;border-radius:10px;font:inherit}
+button{padding:12px 15px;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}.green{background:#176b45;color:#fff;width:100%;margin-top:12px}.light{background:#e9f4ed;color:#176b45}.red{background:#fff0ef;color:#b42318}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:white;border-radius:13px;padding:13px}.stat small{color:#68756d}.stat strong{display:block;font-size:22px;color:#176b45;margin-top:4px}.stat.full{grid-column:1/-1}.customer,.txn{padding:12px;border:1px solid #e2e9e4;border-radius:12px;margin-top:9px}.between{display:flex;justify-content:space-between;gap:10px}.muted{font-size:12px;color:#68756d}.hidden{display:none!important}.notice{background:#fff8df;border:1px solid #f0df9b;padding:12px;border-radius:10px;font-size:13px;color:#695515}.actions{display:flex;gap:8px;margin-top:8px}.actions button{flex:1}.badge{font-size:12px;background:#eaf4ee;color:#176b45;padding:5px 8px;border-radius:20px}
+</style></head><body>
+<header><div class="between"><div><h1>📒 My Khata</h1><div style="font-size:12px;opacity:.85">Customer ledger • Offline-ready demo</div></div><span id="status" class="badge">Offline data saved</span></div></header>
+<main>
+<section id="login" class="card">
+<h2>Create Profile / Login</h2>
+<p class="muted">Profile name and password only—no mobile number field.</p>
+<label>Profile / Business Name</label><input id="profileName" placeholder="e.g. Saif Traders">
+<label>Password</label><input id="profilePass" type="password" placeholder="Enter password">
+<button class="green" onclick="enterProfile()">Create Profile / Login</button>
+<div class="notice" style="margin-top:12px">This version saves data on this device and works offline after the app files have been opened/downloaded. It is not yet connected to cloud syncing, so another phone will not see this data automatically. For real multi-phone sync, a cloud account/database must be configured.</div>
+<p id="loginMsg" class="muted"></p>
+</section>
+<section id="app" class="hidden">
+<div class="between"><h2 id="welcome">My Khata</h2><button class="light" onclick="logout()">Log out</button></div>
+<div class="stats"><div class="stat"><small>Today's Receivable</small><strong id="todayCredit">₹0</strong></div><div class="stat"><small>Today's Collection</small><strong id="todayPaid">₹0</strong></div><div class="stat full"><small>Total Outstanding</small><strong id="totalDue">₹0</strong></div></div>
+<div class="card"><h2>Add Customer</h2><label>Customer name *</label><input id="custName" placeholder="Customer name"><label>Old / Opening Balance (₹)</label><input id="opening" type="number" min="0" step="0.01" placeholder="0"><button class="green" onclick="addCustomer()">Add Customer</button></div>
+<div class="card"><h2>Add Entry</h2><label>Customer</label><select id="customerSelect"><option value="">Choose customer</option></select><div class="row"><div><label>Today's Receivable (₹)</label><input id="credit" type="number" min="0" step="0.01" placeholder="0"></div><div><label>Payment Received (₹)</label><input id="paid" type="number" min="0" step="0.01" placeholder="0"></div></div><label>Date</label><div class="row"><input id="entryDate" type="date"><button class="light" onclick="setToday()">📅 Set Today</button></div><label>Note (optional)</label><input id="note" placeholder="Cash, UPI, goods..."><button class="green" onclick="addEntry()">Save Entry</button></div>
+<div class="card"><h2>Customer Accounts</h2><input id="search" placeholder="Search customer..." oninput="renderCustomers()"><div id="customers"></div></div>
+<div class="card"><h2>Transaction History</h2><label>Filter date (optional)</label><div class="row"><input id="filterDate" type="date" onchange="renderTransactions()"><button class="light" onclick="clearFilter()">Show All</button></div><div id="transactions"></div></div>
+<div class="card"><h2>Data Backup</h2><p class="muted">Export your records as a JSON backup file. Keep it somewhere safe.</p><button class="light" onclick="exportBackup()">Export Backup</button><label>Restore backup file</label><input id="restoreFile" type="file" accept=".json,application/json"><button class="light" onclick="importBackup()">Restore Backup</button></div>
+</section>
+<footer class="muted" style="text-align:center;padding:18px">My Khata • Offline-first local demo</footer>
+</main>
+<script>
+const PROFILE_KEY='mykhata_offline_profile_v1', DATA_PREFIX='mykhata_offline_data_v1_';
+let profile=null, db={customers:[],entries:[]};
+const iso=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setToday(){document.getElementById('entryDate').value=iso()}
+function enterProfile(){
+ let name=document.getElementById('profileName').value.trim(),pass=document.getElementById('profilePass').value;
+ if(!name||!pass){document.getElementById('loginMsg').textContent='Enter profile name and password.';return}
+ let saved=JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}'),key=name.toLowerCase();
+ if(saved[key]&&saved[key].password!==pass){document.getElementById('loginMsg').textContent='Password is incorrect for this profile on this device.';return}
+ if(!saved[key]){saved[key]={name,password:pass};localStorage.setItem(PROFILE_KEY,JSON.stringify(saved))}
+ profile={key,name};db=JSON.parse(localStorage.getItem(DATA_PREFIX+key)||'{"customers":[],"entries":[]}');
+ document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('welcome').textContent='Welcome, '+name;setToday();render();
+}
+function logout(){profile=null;document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('profilePass').value=''}
+function persist(){localStorage.setItem(DATA_PREFIX+profile.key,JSON.stringify(db));render()}
+function balance(c){return Number(c.opening||0)+db.entries.filter(e=>e.cid===c.id).reduce((s,e)=>s+Number(e.credit||0)-Number(e.paid||0),0)}
+function addCustomer(){let name=document.getElementById('custName').value.trim();if(!name){alert('Enter customer name');return}db.customers.push({id:Date.now().toString(),name,opening:Number(document.getElementById('opening').value||0)});document.getElementById('custName').value='';document.getElementById('opening').value='';persist()}
+function addEntry(){let cid=document.getElementById('customerSelect').value,credit=Number(document.getElementById('credit').value||0),paid=Number(document.getElementById('paid').value||0),date=document.getElementById('entryDate').value||iso();if(!cid){alert('Select a customer');return}if(credit<=0&&paid<=0){alert('Enter receivable or payment');return}db.entries.push({id:Date.now().toString(),cid,credit,paid,date,note:document.getElementById('note').value.trim()});document.getElementById('credit').value='';document.getElementById('paid').value='';document.getElementById('note').value='';setToday();persist()}
+function deleteCustomer(id){if(!confirm('Delete this customer and all their entries?'))return;db.customers=db.customers.filter(c=>c.id!==id);db.entries=db.entries.filter(e=>e.cid!==id);persist()}
+function render(){let t=iso();document.getElementById('todayCredit').textContent=money(db.entries.filter(e=>e.date===t).reduce((s,e)=>s+e.credit,0));document.getElementById('todayPaid').textContent=money(db.entries.filter(e=>e.date===t).reduce((s,e)=>s+e.paid,0));document.getElementById('totalDue').textContent=money(db.customers.reduce((s,c)=>s+balance(c),0));let sel=document.getElementById('customerSelect'),old=sel.value;sel.innerHTML='<option value="">Choose customer</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');sel.value=old;renderCustomers();renderTransactions()}
+function renderCustomers(){let q=document.getElementById('search').value.toLowerCase(),cs=db.customers.filter(c=>c.name.toLowerCase().includes(q));document.getElementById('customers').innerHTML=cs.length?cs.map(c=>`<div class="customer"><div class="between"><div><b>${esc(c.name)}</b><div class="muted">Opening balance: ${money(c.opening)}</div></div><b style="color:#176b45">${money(balance(c))}</b></div><div class="actions"><button class="light" onclick="quickEntry('${c.id}')">Add Entry</button><button class="red" onclick="deleteCustomer('${c.id}')">Delete</button></div></div>`).join(''):'<p class="muted">No customers added yet.</p>'}
+function quickEntry(id){document.getElementById('customerSelect').value=id;document.getElementById('credit').focus();document.querySelectorAll('.card')[2].scrollIntoView({behavior:'smooth'})}
+function renderTransactions(){let f=document.getElementById('filterDate').value,es=db.entries.filter(e=>!f||e.date===f).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('transactions').innerHTML=es.length?es.map(e=>{let c=db.customers.find(x=>x.id===e.cid);return `<div class="txn between"><div><b>${esc(c?c.name:'Customer')}</b><div class="muted">${e.date}${e.note?' • '+esc(e.note):''}</div></div><div style="text-align:right">${e.credit?`<div style="color:#b42318">+ ${money(e.credit)}</div>`:''}${e.paid?`<div style="color:#176b45">− ${money(e.paid)}</div>`:''}</div></div>`}).join(''):'<p class="muted">No entries yet.</p>'}
+function clearFilter(){document.getElementById('filterDate').value='';renderTransactions()}
+function exportBackup(){let blob=new Blob([JSON.stringify({profile:profile.name,db},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-khata-backup-'+iso()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importBackup(){let f=document.getElementById('restoreFile').files[0];if(!f){alert('Choose a backup JSON file');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.db||!x.db.customers||!x.db.entries)throw Error();if(confirm('Replace this profile data with backup contents?')){db=x.db;persist();alert('Backup restored')}}catch(e){alert('Invalid backup file')}};r.readAsText(f)}
+if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('service-worker.js').catch(()=>{})}
+</script></body></html>
