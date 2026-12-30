@@ -1,60 +1,109 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#176b45"><title>My Khata</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Khata</title>
 <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#176b4b">
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f3f7f4;color:#17251c}
-header{background:#176b45;color:white;padding:18px;text-align:center}main{max-width:760px;margin:auto;padding:14px}
-.card{background:white;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #0001}
-input,button,select{font:inherit;padding:12px;margin:5px 0;width:100%;border:1px solid #ccd5ce;border-radius:8px}
-button{background:#176b45;color:white;border:0;font-weight:bold}.secondary{background:#e6eee8;color:#174a30}
-.row{display:flex;gap:8px}.row>*{flex:1}.small{font-size:13px;color:#5b6b60}.hidden{display:none}
-.item{border-bottom:1px solid #e3e9e4;padding:12px 0}.balance{font-weight:bold;color:#176b45}
-.amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.amount{background:#f0f5f1;border-radius:8px;padding:9px;font-size:12px}.amount strong{display:block;font-size:16px;margin-top:4px}
-</style></head>
+body{font-family:Arial,sans-serif;margin:0;background:#f2f7f3;color:#17251d}
+header{background:#176b4b;color:white;padding:18px}
+main{max-width:850px;margin:20px auto;padding:16px}
+.card{background:white;border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 2px 8px #0001}
+input,button{font-size:16px;padding:12px;margin:6px 0;width:100%;box-sizing:border-box;border-radius:8px}
+input{border:1px solid #bbb}button{background:#176b4b;color:white;border:0;font-weight:bold}
+.secondary{background:#58665d}.row{display:flex;gap:10px}.row>*{flex:1}
+.small{font-size:13px;color:#5b665e}.customer{border-bottom:1px solid #ddd;padding:12px 0}
+.hidden{display:none}.due{font-weight:bold;color:#176b4b}
+</style>
+</head>
 <body>
-<header><h2>📒 My Khata</h2><div>Customer ledger • Cloud + offline</div></header>
+<header><h1>📒 My Khata</h1><div>Customer ledger · Firebase cloud account</div></header>
 <main>
-<section id="auth" class="card"><h3>Login or Create Profile</h3>
-<p class="small">Use the same profile name and password on every phone. Password must be at least 6 characters. No mobile number or email is shown.</p>
-<input id="username" placeholder="Profile / Business Name" autocomplete="username">
-<input id="password" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
-<div class="row"><button id="loginBtn">Login</button><button id="registerBtn" class="secondary">Create profile</button></div><p id="authMsg" class="small"></p></section>
+<section id="auth" class="card">
+<h2>Create Profile / Login</h2>
+<p>Use the same profile name and password on each phone. Keep your password private.</p>
+<input id="profile" placeholder="Profile / Business Name">
+<input id="password" type="password" placeholder="Password (at least 6 characters)">
+<button id="authBtn">Create Profile / Login</button>
+<p id="authMsg"></p>
+</section>
 <section id="app" class="hidden">
-<div class="card"><div class="row"><div><b id="welcome"></b><div class="small">Records belong to this profile.</div></div><button id="logoutBtn" class="secondary">Logout</button></div></div>
-<div class="card"><h3>Add Customer</h3><input id="custName" placeholder="Customer name">
-<input id="opening" type="number" step="0.01" placeholder="Old outstanding balance (₹)">
-<button id="addCustomer">Add customer</button><p class="small">Old outstanding is kept separate from today's entries.</p></div>
-<div class="card"><h3>Record Today's Entry</h3><select id="customerSelect"><option value="">Choose customer</option></select>
-<div class="row"><input id="credit" type="number" step="0.01" placeholder="Today's new udhaar ₹"><input id="payment" type="number" step="0.01" placeholder="Payment received today ₹"></div>
-<input id="note" placeholder="Note (optional)"><button id="saveTxn">Save today's entry</button>
-<p class="small">Today's amount is shown separately and does not change the Old Outstanding field. Date is automatically set. First login/data load requires internet; Firestore offline cache can help after that.</p></div>
-<div class="card"><h3>Customers & balances</h3><input id="search" placeholder="Search customer"><div id="customers"></div></div>
-<div class="card"><h3>Today's transaction history</h3><div id="history"></div></div>
-<div class="card"><button id="exportBtn" class="secondary">Export backup (JSON)</button><p id="status" class="small">Connecting…</p></div>
-</section></main>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,addDoc,getDocs,serverTimestamp,enableIndexedDbPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyBD4xKa1AOdB8qWGQTWN6oAo1aL__vMefQ",authDomain:"my-khata-68a84.firebaseapp.com",projectId:"my-khata-68a84",storageBucket:"my-khata-68a84.firebasestorage.app",messagingSenderId:"1011279849887",appId:"1:1011279849887:web:3c202a771f1a6b2609b5aa"};
-const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb),$=id=>document.getElementById(id);
-let user=null,customers=[],transactions=[];
-function emailFor(n){return n.trim().toLowerCase().replace(/\\s+/g,".")+"@mykhata-login.invalid"}
-async function authDo(create){let n=$("username").value.trim(),p=$("password").value;if(!n||p.length<6){$("authMsg").textContent="Enter profile name and password (minimum 6 characters).";return}
-try{create?await createUserWithEmailAndPassword(auth,emailFor(n),p):await signInWithEmailAndPassword(auth,emailFor(n),p)}catch(e){$("authMsg").textContent=e.code==="auth/email-already-in-use"?"Name already registered; please log in.":e.code==="auth/invalid-credential"?"Name or password is incorrect.":e.message}}
-$("loginBtn").onclick=()=>authDo(false);$("registerBtn").onclick=()=>authDo(true);$("logoutBtn").onclick=()=>signOut(auth);
-const custRef=()=>collection(db,"users",user.uid,"customers"),txnRef=()=>collection(db,"users",user.uid,"transactions");
-onAuthStateChanged(auth,async u=>{user=u;$("auth").classList.toggle("hidden",!!u);$("app").classList.toggle("hidden",!u);if(u){$("welcome").textContent="Signed in";try{await enableIndexedDbPersistence(db)}catch(e){}await refresh()}});
-async function refresh(){try{let a=await getDocs(custRef()),b=await getDocs(txnRef());customers=a.docs.map(d=>({id:d.id,...d.data()}));transactions=b.docs.map(d=>({id:d.id,...d.data()}));render();$("status").textContent=navigator.onLine?"Cloud connected / data loaded":"Offline: showing cached data if available";}catch(e){$("status").textContent="Load error: "+e.message}}
-$("addCustomer").onclick=async()=>{let n=$("custName").value.trim(),old=Number($("opening").value||0);if(!n){alert("Enter customer name");return}try{await addDoc(custRef(),{name:n,oldOutstanding:old,createdAt:serverTimestamp()});$("custName").value="";$("opening").value="";await refresh()}catch(e){alert("Could not save: "+e.message)}};
-$("saveTxn").onclick=async()=>{let id=$("customerSelect").value,credit=Number($("credit").value||0),payment=Number($("payment").value||0),note=$("note").value.trim();if(!id){alert("Choose customer");return}if(!credit&&!payment){alert("Enter an amount or payment");return}let c=customers.find(x=>x.id===id);try{await addDoc(txnRef(),{customerId:id,customerName:c.name,credit,payment,note,date:new Date().toISOString().slice(0,10),createdAt:serverTimestamp()});$("credit").value="";$("payment").value="";$("note").value="";await refresh();alert("Today's entry saved.")}catch(e){alert("Save failed: "+e.message)}};
-function render(){let sel=$("customerSelect");sel.innerHTML='<option value="">Choose customer</option>';customers.forEach(c=>{let o=document.createElement("option");o.value=c.id;o.textContent=c.name;sel.appendChild(o)});
-let today=new Date().toISOString().slice(0,10),q=$("search").value.toLowerCase();$("customers").innerHTML="";
-customers.filter(c=>c.name.toLowerCase().includes(q)).forEach(c=>{let todays=transactions.filter(t=>t.customerId===c.id&&t.date===today),todayNet=todays.reduce((s,t)=>s+Number(t.credit||0)-Number(t.payment||0),0),old=Number(c.oldOutstanding||0),total=old+todayNet;let d=document.createElement("div");d.className="item";let name=document.createElement("b");name.textContent=c.name;d.appendChild(name);let a=document.createElement("div");a.className="amounts";a.innerHTML=`<div class="amount">Old Outstanding<strong>₹${old.toFixed(2)}</strong></div><div class="amount">Today's Net Entry<strong>₹${todayNet.toFixed(2)}</strong></div><div class="amount">Total Due<strong>₹${total.toFixed(2)}</strong></div>`;d.appendChild(a);$("customers").appendChild(d)});
-$("history").innerHTML="";transactions.filter(t=>t.date===today).sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(t=>{let d=document.createElement("div");d.className="item";d.textContent=`${t.customerName}: New ₹${Number(t.credit||0).toFixed(2)} • Paid ₹${Number(t.payment||0).toFixed(2)}${t.note?" • "+t.note:""}`;$("history").appendChild(d)});if(!$("history").innerHTML)$("history").textContent="No entries today yet."}
-$("search").oninput=render;
-$("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify({customers,transactions},null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="my-khata-backup.json";a.click();URL.revokeObjectURL(u)};
-addEventListener("online",refresh);addEventListener("offline",()=>{$("status").textContent="Offline mode"});</script></body></html>
+<div class="card">
+<div class="row"><h2>Customers</h2><button id="logout" class="secondary">Log out</button></div>
+<input id="custName" placeholder="Customer name">
+<input id="opening" type="number" placeholder="Old outstanding balance (₹)" value="0">
+<button id="addCustomer">Add Customer</button>
+<p class="small">Today's new entries are shown separately and added to total due. Date is set automatically.</p>
+</div>
+<div id="customers" class="card"><h2>Customer Ledger</h2><p>Loading…</p></div>
+</section>
+<p id="status" class="small">Connecting…</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyBD4xKa1AOdB8qWGQTWN6oAo1aL__vMefQ",
+ authDomain: "my-khata-68a84.firebaseapp.com",
+ projectId: "my-khata-68a84",
+ storageBucket: "my-khata-68a84.firebasestorage.app",
+ messagingSenderId: "1011279849887",
+ appId: "1:1011279849887:web:3c202a771f1a6b2609b5aa"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore();
+db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+const $=id=>document.getElementById(id);
+let currentUser=null;
+function loginEmail(name){return name.trim().toLowerCase().replace(/\s+/g,'.')+'@mykhata-login.invalid';}
+$('authBtn').onclick=async()=>{
+ let name=$('profile').value.trim(), pass=$('password').value;
+ if(!name||pass.length<6){$('authMsg').textContent='Enter a profile name and password with at least 6 characters.';return;}
+ $('authMsg').textContent='Please wait…';
+ try{
+   const email=loginEmail(name);
+   try{await auth.createUserWithEmailAndPassword(email,pass);$('authMsg').textContent='Profile created!';}
+   catch(e){if(e.code==='auth/email-already-in-use'){await auth.signInWithEmailAndPassword(email,pass);$('authMsg').textContent='Logged in!';}else throw e;}
+ }catch(e){$('authMsg').textContent='Login error: '+e.message;}
+};
+auth.onAuthStateChanged(user=>{
+ currentUser=user;
+ $('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);
+ if(user){$('status').textContent='Signed in · Cloud database connected';loadCustomers();}
+ else $('status').textContent='Please sign in to access your khata.';
+});
+$('logout').onclick=()=>auth.signOut();
+function customersRef(){return db.collection('users').doc(currentUser.uid).collection('customers');}
+function entriesRef(id){return customersRef().doc(id).collection('entries');}
+$('addCustomer').onclick=async()=>{
+ let name=$('custName').value.trim(), old=Number($('opening').value||0);
+ if(!name){alert('Enter customer name');return;}
+ try{await customersRef().add({name,oldOutstanding:old,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$('custName').value='';$('opening').value='0';}
+ catch(e){alert('Could not save customer: '+e.message);}
+};
+async function loadCustomers(){
+ customersRef().onSnapshot(async snap=>{
+  const root=$('customers');root.innerHTML='<h2>Customer Ledger</h2>';
+  if(snap.empty){root.innerHTML+='<p>No customers yet. Add your first customer above.</p>';return;}
+  for(const doc of snap.docs){
+   const c=doc.data();let todays=0,entries=[];
+   try{const es=await entriesRef(doc.id).where('date','==',new Date().toISOString().slice(0,10)).get();es.forEach(e=>{let x=e.data();todays+=Number(x.amount||0);entries.push(x);});}catch(e){}
+   const div=document.createElement('div');div.className='customer';
+   div.innerHTML=`<h3>${escapeHtml(c.name||'Customer')}</h3><p>Old Outstanding: ₹${Number(c.oldOutstanding||0).toFixed(2)}</p><p>Today's Net Entry: ₹${todays.toFixed(2)}</p><p class="due">Total Due: ₹${(Number(c.oldOutstanding||0)+todays).toFixed(2)}</p><div class="row"><input type="number" id="amt-${doc.id}" placeholder="Amount ₹"><select id="type-${doc.id}" style="flex:1;padding:10px"><option value="credit">New credit (+)</option><option value="payment">Payment (-)</option></select></div><button data-id="${doc.id}" class="entryBtn">Save Today's Entry</button><p class="small">Entry date: ${new Date().toLocaleDateString()}</p>`;
+   root.appendChild(div);
+  }
+  root.querySelectorAll('.entryBtn').forEach(btn=>btn.onclick=async()=>{
+   let id=btn.dataset.id,amount=Number($('amt-'+id).value),type=$('type-'+id).value;
+   if(!(amount>0)){alert('Enter an amount greater than zero');return;}
+   try{await entriesRef(id).add({amount:type==='payment'?-amount:amount,type,date:new Date().toISOString().slice(0,10),createdAt:firebase.firestore.FieldValue.serverTimestamp()});$('amt-'+id).value='';}
+   catch(e){alert('Could not save entry: '+e.message);}
+  });
+ });
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+</script>
+</body></html>
