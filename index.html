@@ -2,264 +2,204 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14532d">
-<title>My Khata</title>
 <link rel="manifest" href="manifest.json">
+<title>My Khata</title>
 <style>
-:root{--green:#14532d;--green2:#166534;--bg:#f4f7f4;--card:#fff;--text:#17231b;--muted:#647067;--line:#e2e9e3;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-header{background:var(--green);color:white;padding:18px 16px;position:sticky;top:0;z-index:3;box-shadow:0 2px 8px #0002}
-.headerrow{max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:22px;margin:0} .sub{font-size:12px;opacity:.85}
-main{max-width:900px;margin:18px auto;padding:0 14px 40px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #17231b08}
-h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
-label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}
-input,button{font:inherit}input{width:100%;padding:12px;border:1px solid #cbd5ce;border-radius:9px;background:white;color:var(--text)}
-button{border:0;border-radius:9px;padding:11px 14px;font-weight:650;cursor:pointer}
-.primary{background:var(--green2);color:white}.secondary{background:#e8f1e9;color:var(--green)}.danger{background:#fff0ef;color:var(--red)}.ghost{background:transparent;color:inherit;border:1px solid currentColor}
-button:disabled{opacity:.55;cursor:wait}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
-.hidden{display:none!important}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:#f0f6f0;border-radius:10px;padding:12px}.stat strong{display:block;font-size:18px;margin-top:4px}
-.customer{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.customer:last-child{border-bottom:0}.customer b{display:block}.amount{font-weight:750;white-space:nowrap}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
-th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}th{background:#f4f7f4;color:#425047}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf5ee;color:var(--green);font-size:12px}
-.notice{padding:10px 12px;border-radius:9px;background:#fff8e7;color:#755300;font-size:13px;margin:10px 0}
-.status{font-size:12px;color:#d7f5dd}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.actions button{font-size:13px;padding:9px 11px}
-.back{margin-bottom:10px}
-.empty{text-align:center;padding:24px;color:var(--muted)}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
-@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.headerrow{align-items:flex-start}.customer{align-items:flex-start}}
+:root{--green:#166534;--bg:#f4f7f4;--card:#fff;--text:#172017;--line:#dce5dc;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--green);color:#fff;padding:16px;font-size:22px;font-weight:700}
+main{max-width:900px;margin:auto;padding:14px}
+.card{background:var(--card);padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 1px 4px #0001}
+.row{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;min-width:135px;background:#f0f7f0;border-radius:9px;padding:12px}
+.stat small{display:block;color:#526052;margin-bottom:7px}.stat strong{font-size:20px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tab{border:1px solid var(--green);background:white;color:var(--green);padding:10px 14px;border-radius:9px;font-weight:700}.tab.active{background:var(--green);color:white}
+input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid #bdcdbd;border-radius:8px;margin:5px 0 12px;background:white}
+label{font-weight:600;font-size:14px}button{border:0;border-radius:8px;padding:10px 13px;background:var(--green);color:white;font-weight:700;cursor:pointer;margin:3px}button.secondary{background:#e5eee5;color:#174b27}button.danger{background:var(--red)}button:disabled{opacity:.5}
+.customer{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;padding:12px;border-radius:9px;margin:7px 0}
+.customer .drag{font-size:22px;color:#687568;cursor:grab;touch-action:none;padding:4px}.customer .info{flex:1;min-width:0}.customer .name{font-weight:700;overflow-wrap:anywhere}.customer .due{font-size:14px;color:#4d604d;margin-top:4px}
+.customer.dragging{opacity:.4}.customer.drop-target{border:2px dashed var(--green)}
+table{width:100%;border-collapse:collapse;background:white;font-size:14px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{background:#eef5ee}
+.tablewrap{overflow-x:auto}.muted{color:#657165;font-size:13px}.hidden{display:none!important}.actions{display:flex;gap:5px;flex-wrap:wrap}.entry{border-bottom:1px solid var(--line);padding:10px 0}.entry:last-child{border-bottom:0}.entry .top{display:flex;justify-content:space-between;gap:8px}.pill{font-size:12px;background:#e7f1e7;color:#24542a;padding:3px 7px;border-radius:20px}
+#login{max-width:440px;margin:30px auto}.error{color:#b91c1c}.success{color:#166534}.empty{padding:18px;text-align:center;color:#667366}
 </style>
 </head>
 <body>
-<header><div class="headerrow"><div><h1>📒 My Khata</h1><div class="sub">Your simple customer ledger</div></div><div id="connection" class="status">Connecting…</div></div></header>
+<header>📒 My Khata</header>
 <main>
-<section id="authView" class="card">
-<h2 id="authTitle">Login to My Khata</h2>
-<p class="muted">Use your profile name and password. Create an account if this is your first time.</p>
-<label>Profile name</label><input id="profileName" autocomplete="username" placeholder="e.g. My Shop">
-<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
-<div class="actions"><button class="primary" id="loginBtn">Login</button><button class="secondary" id="registerBtn">Create account</button></div>
-<div id="authMsg" class="muted" role="status"></div>
+<section id="login" class="card">
+<h2>Login</h2>
+<label>Profile name</label><input id="loginName" autocomplete="username" placeholder="Your profile name">
+<label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Password">
+<button id="loginBtn">Login</button><p id="loginMsg" class="error"></p>
+<p class="muted">Use your existing My Khata login. Do not create a new account for this update.</p>
 </section>
 
-<section id="appView" class="hidden">
-<div id="homeView">
-<div class="stats">
-<div class="stat"><span class="muted">Today's New Credit</span><strong id="todayCredit">₹0</strong></div>
-<div class="stat"><span class="muted">Today's Payments</span><strong id="todayPayment">₹0</strong></div>
-<div class="stat"><span class="muted">Total Outstanding</span><strong id="totalDue">₹0</strong></div>
+<section id="app" class="hidden">
+<div class="row card">
+<div class="stat"><small>Today's Credit</small><strong id="todayCredit">₹0</strong></div>
+<div class="stat"><small>Today's Payments</small><strong id="todayPayment">₹0</strong></div>
+<div class="stat"><small>Total Due</small><strong id="totalDue">₹0</strong></div>
 </div>
+<div class="tabs">
+<button class="tab active" data-tab="customersTab">Customers</button>
+<button class="tab" data-tab="dailyTab">Daily Entries</button>
+</div>
+
+<section id="customersTab">
 <div class="card">
-<h2>Customers</h2>
-<input id="searchCustomer" placeholder="Search customer by name…">
-<div id="customerList"><div class="empty">Loading customers…</div></div>
-<div class="actions"><button class="primary" id="showAddCustomer">＋ Add Customer</button><button class="ghost" id="logoutBtn">Log out</button></div>
-</div>
-<div class="card hidden" id="addCustomerCard">
-<h2>Add customer</h2>
+<h3>➕ Add Customer</h3>
 <label>Customer name *</label><input id="newCustomerName" placeholder="Customer name">
-<label>Old / Opening balance (₹)</label><input id="newOpening" type="number" min="0" step="0.01" value="0">
-<div class="actions"><button class="primary" id="addCustomerBtn">Save customer</button><button class="secondary" id="cancelAddCustomer">Cancel</button></div>
-<div id="customerMsg" class="muted"></div>
+<label>Opening / Old Balance (₹)</label><input id="newOpening" type="number" min="0" step="0.01" value="0">
+<button id="addCustomerBtn">Add Customer</button><p id="customerMsg"></p>
 </div>
-</div>
-
-<div id="ledgerView" class="hidden">
-<button class="secondary back" id="backHome">← Back to customers</button>
 <div class="card">
-<div class="row"><div><h2 id="ledgerName">Customer Ledger</h2><div class="muted">Customer account statement</div></div><div style="text-align:right"><span class="muted">Current Outstanding</span><div class="amount" id="ledgerBalance" style="font-size:23px">₹0</div></div></div>
-<div class="actions">
-<button class="primary" id="showAddTransaction">＋ Add Entry / Payment</button>
-<button class="secondary" id="editCustomerBtn">Edit customer</button>
-<button class="danger" id="deleteCustomerBtn">Delete customer</button>
+<h3>👥 Customer Accounts</h3>
+<input id="customerSearch" placeholder="Search customer">
+<p class="muted">Drag the ☰ handle to arrange customers in your preferred order. Your order is saved.</p>
+<div id="customerList"></div>
 </div>
-</div>
-<div class="card hidden" id="transactionCard">
-<h2 id="transactionTitle">Add transaction</h2>
+<div id="ledgerCard" class="card hidden">
+<div class="row" style="align-items:center;justify-content:space-between"><h3 id="ledgerTitle">Customer Ledger</h3><button class="secondary" id="closeLedger">Back to list</button></div>
+<p><strong>Current Outstanding: <span id="ledgerCurrent">₹0</span></strong></p>
+<button id="addTransactionBtn">➕ Add Transaction</button>
+<div id="transactionForm" class="hidden">
+<h4>Add / Edit Transaction</h4>
 <label>Date</label><input id="txDate" type="date">
-<div class="row">
-<div><label>Payment received (₹)</label><input id="txPayment" type="number" min="0" step="0.01" placeholder="0"></div>
-<div><label>New credit (₹)</label><input id="txCredit" type="number" min="0" step="0.01" placeholder="0"></div>
+<label>Payment (₹)</label><input id="txPayment" type="number" min="0" step="0.01" placeholder="0">
+<label>New Credit (₹)</label><input id="txCredit" type="number" min="0" step="0.01" placeholder="0">
+<button id="saveTx">Save</button><button class="secondary" id="cancelTx">Cancel</button><p id="txMsg"></p>
 </div>
-<p class="muted">Enter a payment, new credit, or both. Leave the other field as 0.</p>
-<div class="actions"><button class="primary" id="saveTransaction">Save transaction</button><button class="secondary" id="cancelTransaction">Cancel</button></div>
-<div id="txMsg" class="muted"></div>
-</div>
-<div class="card hidden" id="editCustomerCard">
-<h2>Edit customer</h2>
-<label>Customer name</label><input id="editName">
-<label>Opening balance (₹)</label><input id="editOpening" type="number" min="0" step="0.01">
-<div class="actions"><button class="primary" id="saveCustomerEdit">Save changes</button><button class="secondary" id="cancelCustomerEdit">Cancel</button></div>
-<div id="editMsg" class="muted"></div>
-</div>
-<div class="card">
-<h2>Account history</h2>
-<p class="muted">Newest dates appear first. Balance is calculated after each day's payment and new credit.</p>
-<div class="tablewrap"><table><thead><tr><th>Date</th><th>Payment</th><th>New Credit</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="ledgerRows"><tr><td colspan="5">Loading ledger…</td></tr></tbody></table></div>
-<div id="ledgerEmpty" class="empty hidden">No transactions yet. Add the first entry or payment.</div>
-</div>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Payment</th><th>New Credit</th><th>Balance</th><th>Action</th></tr></thead><tbody id="ledgerRows"></tbody></table></div>
+<div class="actions"><button class="secondary" id="editCustomerBtn">Edit Customer</button><button class="danger" id="deleteCustomerBtn">Delete Customer</button></div>
 </div>
 </section>
-<footer>Keep your password private. Test with sample records before entering real customer data.</footer>
+
+<section id="dailyTab" class="hidden">
+<div class="card">
+<h3>🧾 Daily Entries & History</h3>
+<label>Show entries for date</label><input id="dailyDate" type="date">
+<div class="actions"><button id="showDateBtn">Show Date</button><button class="secondary" id="showAllBtn">Show All History</button></div>
+<p class="muted">This tab lists each saved transaction separately. It does not change the customer balance or the existing dashboard.</p>
+<div id="dailySummary" class="row"></div>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Payment</th><th>New Credit</th></tr></thead><tbody id="dailyRows"></tbody></table></div>
+</div>
+</section>
+<div class="card actions"><button class="secondary" id="refreshBtn">Refresh</button><button class="danger" id="logoutBtn">Log out</button><p id="status" class="muted"></p></div>
+</section>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig = {
-  apiKey: "AIzaSyBD4xKa1AOdB8qWGQTWN6oAo1aL__vMefQ",
-  authDomain: "my-khata-68a84.firebaseapp.com",
-  projectId: "my-khata-68a84",
-  storageBucket: "my-khata-68a84.firebasestorage.app",
-  messagingSenderId: "1011279849887",
-  appId: "1:1011279849887:web:3c202a771f1a6b2609b5aa"
+ apiKey: "AIzaSyBD4xKa1AOdB8qWGQTWN6oAo1aL__vMefQ",
+ authDomain: "my-khata-68a84.firebaseapp.com",
+ projectId: "my-khata-68a84",
+ storageBucket: "my-khata-68a84.firebasestorage.app",
+ messagingSenderId: "1011279849887",
+ appId: "1:1011279849887:web:3c202a771f1a6b2609b5aa"
 };
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-try { db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log("Offline cache:",e.code)); } catch(e) {}
-const $ = id => document.getElementById(id);
-let currentUser=null, customers=[], transactions=[], selectedCustomer=null, customerUnsub=null, txUnsub=null, editingTxId=null;
-const money = n => "₹" + (Number(n||0)).toLocaleString("en-IN",{maximumFractionDigits:2});
-const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
-const dateLabel = s => { if(!s)return "—"; const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}); };
-const userRoot = () => db.collection("users").doc(currentUser.uid);
-function setMsg(id,msg){$(id).textContent=msg||"";}
-function profileEmail(name){return name.trim().toLowerCase().replace(/\s+/g,".")+"@mykhata-login.invalid";}
-function setConnection(){ $("connection").textContent=navigator.onLine?"Online":"Offline"; }
-window.addEventListener("online",setConnection); window.addEventListener("offline",setConnection); setConnection();
-
-$("loginBtn").onclick=()=>authAction(false); $("registerBtn").onclick=()=>authAction(true);
-async function authAction(create){
- const name=$("profileName").value.trim(), pass=$("password").value;
- if(!name||pass.length<6){setMsg("authMsg","Enter a profile name and a password of at least 6 characters.");return;}
- setMsg("authMsg",create?"Creating account…":"Logging in…");
- try{const email=profileEmail(name); if(create) await auth.createUserWithEmailAndPassword(email,pass); else await auth.signInWithEmailAndPassword(email,pass);}
- catch(e){setMsg("authMsg",friendlyError(e));}
-}
-function friendlyError(e){const map={"auth/email-already-in-use":"This profile name is already registered. Please log in.","auth/user-not-found":"Profile not found. Create an account first.","auth/wrong-password":"Incorrect password.","auth/invalid-credential":"Profile name or password is incorrect.","auth/weak-password":"Choose a stronger password."};return map[e.code]||e.message||"Something went wrong.";}
-auth.onAuthStateChanged(user=>{
- currentUser=user;
- $("authView").classList.toggle("hidden",!!user); $("appView").classList.toggle("hidden",!user);
- if(user){listenCustomers();} else {if(customerUnsub)customerUnsub();if(txUnsub)txUnsub();showHome();}
-});
-$("logoutBtn").onclick=()=>auth.signOut();
-function listenCustomers(){
- if(customerUnsub)customerUnsub();
- customerUnsub=userRoot().collection("customers").orderBy("name").onSnapshot(s=>{
-  customers=s.docs.map(d=>({id:d.id,...d.data()}));renderCustomers();renderDashboard();
- },e=>console.error(e));
-}
-function renderCustomers(){
- const q=$("searchCustomer").value.trim().toLowerCase();
- const filtered=customers.filter(c=>(c.name||"").toLowerCase().includes(q));
- const box=$("customerList");
- if(!filtered.length){box.innerHTML='<div class="empty">'+(q?'No matching customer.':'No customers yet. Add your first customer.')+'</div>';return;}
- box.innerHTML=filtered.map(c=>`<div class="customer" data-id="${c.id}"><div><b>${escapeHtml(c.name)}</b><span class="muted">Tap to open ledger</span></div><div class="amount">${money(c.currentBalance ?? c.openingBalance ?? 0)}</div></div>`).join("");
- box.querySelectorAll(".customer").forEach(el=>el.onclick=()=>openLedger(el.dataset.id));
-}
-function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-$("searchCustomer").oninput=renderCustomers;
-$("showAddCustomer").onclick=()=>{$("addCustomerCard").classList.remove("hidden");$("newCustomerName").focus();};
-$("cancelAddCustomer").onclick=()=>{$("addCustomerCard").classList.add("hidden");setMsg("customerMsg","");};
-$("addCustomerBtn").onclick=async()=>{
- const name=$("newCustomerName").value.trim(), opening=Number($("newOpening").value||0);
- if(!name){setMsg("customerMsg","Enter a customer name.");return;}
- if(!Number.isFinite(opening)||opening<0){setMsg("customerMsg","Enter a valid opening balance.");return;}
- if(customers.some(c=>(c.name||"").trim().toLowerCase()===name.toLowerCase())){setMsg("customerMsg","A customer with this name already exists.");return;}
- $("addCustomerBtn").disabled=true;
- try{await userRoot().collection("customers").add({name,openingBalance:opening,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("newCustomerName").value="";$("newOpening").value="0";$("addCustomerCard").classList.add("hidden");setMsg("customerMsg","");}
- catch(e){setMsg("customerMsg","Could not save. "+e.message);}finally{$("addCustomerBtn").disabled=false;}
-};
-function showHome(){$("homeView").classList.remove("hidden");$("ledgerView").classList.add("hidden");selectedCustomer=null;if(txUnsub){txUnsub();txUnsub=null;}}
-$("backHome").onclick=showHome;
-function openLedger(id){
- selectedCustomer=customers.find(c=>c.id===id);if(!selectedCustomer)return;
- $("homeView").classList.add("hidden");$("ledgerView").classList.remove("hidden");
- $("ledgerName").textContent=selectedCustomer.name;
- $("editName").value=selectedCustomer.name;$("editOpening").value=selectedCustomer.openingBalance||0;
- if(txUnsub)txUnsub();
- txUnsub=userRoot().collection("customers").doc(id).collection("transactions").orderBy("date").onSnapshot(s=>{
-  transactions=s.docs.map(d=>({id:d.id,...d.data()}));renderLedger();
- },e=>{console.error(e);$("ledgerRows").innerHTML='<tr><td colspan="5">Could not load transactions. Check your connection.</td></tr>';});
-}
-function renderLedger(){
- if(!selectedCustomer)return;
- let running=Number(selectedCustomer.openingBalance||0);
- const ascending=[...transactions].sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0));
- const rows=ascending.map(t=>{running += Number(t.credit||0)-Number(t.payment||0);return {...t,balance:running};});
- $("ledgerBalance").textContent=money(running);
- const latest=[...rows].reverse();
- $("ledgerRows").innerHTML=latest.map(t=>`<tr><td>${dateLabel(t.date)}</td><td>${money(t.payment)}</td><td>${money(t.credit)}</td><td><b>${money(t.balance)}</b></td><td><button class="secondary" data-edit="${t.id}">Edit</button> <button class="danger" data-delete="${t.id}">Delete</button></td></tr>`).join("");
- $("ledgerEmpty").classList.toggle("hidden",transactions.length!==0);
- $("ledgerRows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editTransaction(b.dataset.edit));
- $("ledgerRows").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteTransaction(b.dataset.delete));
- userRoot().collection("customers").doc(selectedCustomer.id).set({currentBalance:running},{merge:true}).catch(console.error);
- renderCustomers();
+const auth=firebase.auth(), db=firebase.firestore();
+try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{});}catch(e){}
+const $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const today=()=>new Date().toLocaleDateString('en-CA');
+let user=null,customers=[],transactions={},selected=null,editingTx=null,allEntries=[],dragId=null;
+const custCol=()=>db.collection('users').doc(user.uid).collection('customers');
+const txCol=id=>custCol().doc(id).collection('transactions');
+function emailFor(name){return name.trim().toLowerCase().replace(/\s+/g,'.')+'@mykhata-login.invalid';}
+$('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword(emailFor($('loginName').value),$('loginPass').value);$('loginMsg').textContent='';}catch(e){$('loginMsg').textContent='Login failed. Check your profile name and password.';}};
+auth.onAuthStateChanged(async u=>{user=u;$('login').classList.toggle('hidden',!!u);$('app').classList.toggle('hidden',!u);if(u)await loadData();});
+$('logoutBtn').onclick=()=>auth.signOut();
+function setStatus(t){$('status').textContent=t;}
+async function loadData(){
+ setStatus('Loading records…');
+ try{
+  const snap=await custCol().get();customers=snap.docs.map(d=>({id:d.id,...d.data()}));
+  customers.sort((a,b)=>(Number(a.sortOrder??999999)-Number(b.sortOrder??999999))||String(a.name||'').localeCompare(String(b.name||'')));
+  // Give older customer documents a persistent sequence without changing their current relative order.
+  let missing=false;customers.forEach((c,i)=>{if(c.sortOrder==null){c.sortOrder=i;missing=true;}});
+  if(missing){const batch=db.batch();customers.forEach(c=>batch.set(custCol().doc(c.id),{sortOrder:c.sortOrder},{merge:true}));await batch.commit();}
+  transactions={};allEntries=[];
+  await Promise.all(customers.map(async c=>{const s=await txCol(c.id).get();transactions[c.id]=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));transactions[c.id].forEach(t=>allEntries.push({...t,customerId:c.id,customerName:c.name}));}));
+  allEntries.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(a.customerName||'').localeCompare(String(b.customerName||'')));
+  renderCustomers();renderDashboard();renderDaily($('dailyDate').value||'');if(selected&&customers.some(c=>c.id===selected))renderLedger();else if(selected){selected=null;$('ledgerCard').classList.add('hidden');}
+  setStatus('Records loaded.'); 
+ }catch(e){setStatus('Could not load records: '+e.message);}
 }
 function renderDashboard(){
- const d=today();let cr=0,pay=0,due=0;
- // Dashboard total due uses cached currentBalance, updated by ledger calculation; if ledger not opened yet, fetch totals asynchronously below.
- customers.forEach(c=>due+=Number(c.currentBalance ?? c.openingBalance ?? 0));
- $("totalDue").textContent=money(due);
- $("todayCredit").textContent="…";$("todayPayment").textContent="…";
- const requests=customers.map(c=>userRoot().collection("customers").doc(c.id).collection("transactions").where("date","==",d).get().then(s=>s.forEach(x=>{cr+=Number(x.data().credit||0);pay+=Number(x.data().payment||0);})).catch(()=>{}));
- Promise.all(requests).then(()=>{$("todayCredit").textContent=money(cr);$("todayPayment").textContent=money(pay);});
+ const date=today();let credit=0,payment=0,due=0;
+ allEntries.filter(t=>t.date===date).forEach(t=>{credit+=Number(t.credit||t.newCredit||0);payment+=Number(t.payment||0);});
+ customers.forEach(c=>{const list=transactions[c.id]||[];let bal=Number(c.openingBalance||0);list.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).forEach(t=>{bal+=Number(t.credit||t.newCredit||0)-Number(t.payment||0);});due+=bal;});
+ $('todayCredit').textContent=money(credit);$('todayPayment').textContent=money(payment);$('totalDue').textContent=money(due);
 }
-$("showAddTransaction").onclick=()=>{editingTxId=null;$("transactionTitle").textContent="Add entry / payment";$("txDate").value=today();$("txPayment").value="0";$("txCredit").value="0";$("transactionCard").classList.remove("hidden");setMsg("txMsg","");};
-$("cancelTransaction").onclick=()=>{$("transactionCard").classList.add("hidden");};
-async function editTransaction(id){
- const t=transactions.find(x=>x.id===id);if(!t)return;
- editingTxId=id;$("transactionTitle").textContent="Edit transaction";$("txDate").value=t.date||today();$("txPayment").value=t.payment||0;$("txCredit").value=t.credit||0;$("transactionCard").classList.remove("hidden");setMsg("txMsg","");
- window.scrollTo({top:$("transactionCard").offsetTop-80,behavior:"smooth"});
+function renderCustomers(){
+ const q=$('customerSearch').value.trim().toLowerCase(),list=$('customerList');list.innerHTML='';
+ customers.filter(c=>String(c.name||'').toLowerCase().includes(q)).forEach(c=>{
+  const bal=currentBalance(c),el=document.createElement('div');el.className='customer';el.draggable=true;el.dataset.id=c.id;
+  el.innerHTML=`<span class="drag" title="Drag to reorder">☰</span><div class="info"><div class="name"></div><div class="due">Outstanding: ${money(bal)}</div></div><button class="secondary openCustomer">Open</button>`;
+  el.querySelector('.name').textContent=c.name;el.querySelector('.openCustomer').onclick=()=>openLedger(c.id);
+  const handle=el.querySelector('.drag');handle.addEventListener('touchstart',()=>{el.draggable=true;},{passive:true});
+  el.addEventListener('dragstart',e=>{dragId=c.id;el.classList.add('dragging');e.dataTransfer.setData('text/plain',c.id);});
+  el.addEventListener('dragend',()=>{dragId=null;el.classList.remove('dragging');document.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));});
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drop-target');});
+  el.addEventListener('dragleave',()=>el.classList.remove('drop-target'));
+  el.addEventListener('drop',async e=>{e.preventDefault();el.classList.remove('drop-target');const from=dragId||e.dataTransfer.getData('text/plain'),to=c.id;if(from&&from!==to)await moveCustomer(from,to);});
+  list.appendChild(el);
+ });
+ if(!list.children.length)list.innerHTML='<div class="empty">No customers found.</div>';
 }
-$("saveTransaction").onclick=async()=>{
- if(!selectedCustomer)return;
- const date=$("txDate").value,payment=Number($("txPayment").value||0),credit=Number($("txCredit").value||0);
- if(!date||payment<0||credit<0||(!payment&&!credit)){setMsg("txMsg","Choose a date and enter a payment or new credit amount.");return;}
- $("saveTransaction").disabled=true;
- try{const ref=userRoot().collection("customers").doc(selectedCustomer.id).collection("transactions");
+function currentBalance(c){let bal=Number(c.openingBalance||0);(transactions[c.id]||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).forEach(t=>bal+=Number(t.credit||t.newCredit||0)-Number(t.payment||0));return bal;}
+async function moveCustomer(from,to){
+ const arr=customers.slice(),fi=arr.findIndex(c=>c.id===from),ti=arr.findIndex(c=>c.id===to);if(fi<0||ti<0)return;
+ const [item]=arr.splice(fi,1);arr.splice(ti,0,item);customers=arr;
+ try{const batch=db.batch();arr.forEach((c,i)=>batch.set(custCol().doc(c.id),{sortOrder:i},{merge:true}));await batch.commit();renderCustomers();setStatus('Customer order saved.');}
+ catch(e){setStatus('Could not save order. '+e.message);await loadData();}
+}
+$('addCustomerBtn').onclick=async()=>{
+ const name=$('newCustomerName').value.trim(),opening=Number($('newOpening').value||0);
+ if(!name){$('customerMsg').textContent='Enter customer name.';return;}
+ if(customers.some(c=>String(c.name||'').trim().toLowerCase()===name.toLowerCase())){$('customerMsg').textContent='This customer already exists.';return;}
+ try{await custCol().add({name,openingBalance:opening,currentBalance:opening,sortOrder:customers.length,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$('newCustomerName').value='';$('newOpening').value='0';$('customerMsg').textContent='Customer added.';await loadData();}
+ catch(e){$('customerMsg').textContent='Could not add customer: '+e.message;}
+};
+$('customerSearch').oninput=renderCustomers;
+function openLedger(id){selected=id;$('ledgerCard').classList.remove('hidden');$('transactionForm').classList.add('hidden');renderLedger();$('ledgerCard').scrollIntoView({behavior:'smooth'});}
+function renderLedger(){
+ const c=customers.find(x=>x.id===selected);if(!c)return;$('ledgerTitle').textContent=c.name;$('ledgerCurrent').textContent=money(currentBalance(c));
+ let bal=Number(c.openingBalance||0),list=(transactions[c.id]||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ const rows=[];list.forEach(t=>{bal+=Number(t.credit||t.newCredit||0)-Number(t.payment||0);rows.push({t,bal});});
+ rows.reverse();$('ledgerRows').innerHTML=rows.map(({t,bal})=>`<tr><td>${escapeHtml(t.date||'')}</td><td>${money(t.payment)}</td><td>${money(t.credit||t.newCredit)}</td><td>${money(bal)}</td><td><button class="secondary" data-edit="${t.id}">Edit</button><button class="danger" data-delete="${t.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No transactions yet.</td></tr>';
+ $('ledgerRows').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editTransaction(b.dataset.edit));
+ $('ledgerRows').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteTransaction(b.dataset.delete));
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('closeLedger').onclick=()=>{$('ledgerCard').classList.add('hidden');selected=null;};
+$('addTransactionBtn').onclick=()=>{editingTx=null;$('txDate').value=today();$('txPayment').value='';$('txCredit').value='';$('txMsg').textContent='';$('transactionForm').classList.remove('hidden');};
+$('cancelTx').onclick=()=>{$('transactionForm').classList.add('hidden');editingTx=null;};
+function editTransaction(id){const t=(transactions[selected]||[]).find(x=>x.id===id);if(!t)return;editingTx=id;$('txDate').value=t.date||today();$('txPayment').value=t.payment||'';$('txCredit').value=t.credit||t.newCredit||'';$('txMsg').textContent='';$('transactionForm').classList.remove('hidden');}
+$('saveTx').onclick=async()=>{
+ const date=$('txDate').value||today(),payment=Number($('txPayment').value||0),credit=Number($('txCredit').value||0);
+ if(payment<0||credit<0||(!payment&&!credit)){$('txMsg').textContent='Enter a payment or new credit amount.';return;}
  const data={date,payment,credit,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
- if(editingTxId)await ref.doc(editingTxId).set(data,{merge:true});else await ref.add({...data,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
- $("transactionCard").classList.add("hidden");}
- catch(e){setMsg("txMsg","Could not save. "+e.message);}finally{$("saveTransaction").disabled=false;}
+ try{if(editingTx)await txCol(selected).doc(editingTx).set(data,{merge:true});else await txCol(selected).add({...data,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ $('transactionForm').classList.add('hidden');editingTx=null;await loadData();renderLedger();}
+ catch(e){$('txMsg').textContent='Could not save transaction: '+e.message;}
 };
-async function deleteTransaction(id){
- if(!confirm("Delete this transaction? The balance will be recalculated."))return;
- try{await userRoot().collection("customers").doc(selectedCustomer.id).collection("transactions").doc(id).delete();}
- catch(e){alert("Could not delete: "+e.message);}
+async function deleteTransaction(id){if(!confirm('Delete this transaction?'))return;try{await txCol(selected).doc(id).delete();await loadData();renderLedger();}catch(e){alert('Delete failed: '+e.message);}}
+$('editCustomerBtn').onclick=async()=>{const c=customers.find(x=>x.id===selected);if(!c)return;const name=prompt('Customer name',c.name);if(name===null)return;const opening=prompt('Opening / Old Balance (₹)',String(c.openingBalance||0));if(opening===null)return;if(!name.trim()){alert('Name cannot be empty.');return;}if(customers.some(x=>x.id!==c.id&&String(x.name||'').trim().toLowerCase()===name.trim().toLowerCase())){alert('This customer already exists.');return;}try{await custCol().doc(c.id).set({name:name.trim(),openingBalance:Number(opening)||0},{merge:true});await loadData();renderLedger();}catch(e){alert('Update failed: '+e.message);}};
+$('deleteCustomerBtn').onclick=async()=>{const c=customers.find(x=>x.id===selected);if(!c||!confirm('Delete '+c.name+' and all its transactions?'))return;try{const list=await txCol(c.id).get();for(let i=0;i<list.docs.length;i+=400){const batch=db.batch();list.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));await batch.commit();}await custCol().doc(c.id).delete();selected=null;$('ledgerCard').classList.add('hidden');await loadData();}catch(e){alert('Delete failed: '+e.message);}};
+function renderDaily(dateFilter){
+ const list=dateFilter?allEntries.filter(t=>t.date===dateFilter):allEntries;
+ let cr=0,pa=0;list.forEach(t=>{cr+=Number(t.credit||t.newCredit||0);pa+=Number(t.payment||0);});
+ $('dailySummary').innerHTML=`<div class="stat"><small>Entries shown</small><strong>${list.length}</strong></div><div class="stat"><small>New Credit</small><strong>${money(cr)}</strong></div><div class="stat"><small>Payments</small><strong>${money(pa)}</strong></div>`;
+ $('dailyRows').innerHTML=list.map(t=>`<tr><td>${escapeHtml(t.date||'')}</td><td>${escapeHtml(t.customerName||'')}</td><td>${money(t.payment)}</td><td>${money(t.credit||t.newCredit)}</td></tr>`).join('')||'<tr><td colspan="4">No entries for this date.</td></tr>';
 }
-$("editCustomerBtn").onclick=()=>{$("editCustomerCard").classList.remove("hidden");};
-$("cancelCustomerEdit").onclick=()=>$("editCustomerCard").classList.add("hidden");
-$("saveCustomerEdit").onclick=async()=>{
- const name=$("editName").value.trim(),opening=Number($("editOpening").value||0);
- if(!name||opening<0){setMsg("editMsg","Enter a valid name and opening balance.");return;}
- if(customers.some(c=>c.id!==selectedCustomer.id&&(c.name||"").trim().toLowerCase()===name.toLowerCase())){setMsg("editMsg","Another customer already has this name.");return;}
- try{await userRoot().collection("customers").doc(selectedCustomer.id).set({name,openingBalance:opening},{merge:true});$("editCustomerCard").classList.add("hidden");selectedCustomer.name=name;selectedCustomer.openingBalance=opening;$("ledgerName").textContent=name;renderLedger();}
- catch(e){setMsg("editMsg","Could not update: "+e.message);}
-};
-$("deleteCustomerBtn").onclick=async()=>{
- if(!confirm("Delete this customer and all their transaction history? This cannot be undone."))return;
- try{
-  const custRef=userRoot().collection("customers").doc(selectedCustomer.id);
-  const snap=await custRef.collection("transactions").get();
-  let batch=db.batch(),count=0;
-  for(const doc of snap.docs){batch.delete(doc.ref);count++;if(count%450===0){await batch.commit();batch=db.batch();}}
-  await batch.delete(custRef).commit();showHome();
- }catch(e){alert("Could not delete customer: "+e.message);}
-};
-</script>
-<script>
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.warn));}
+$('dailyDate').value=today();$('showDateBtn').onclick=()=>renderDaily($('dailyDate').value);$('showAllBtn').onclick=()=>renderDaily('');
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('customersTab').classList.toggle('hidden',b.dataset.tab!=='customersTab');$('dailyTab').classList.toggle('hidden',b.dataset.tab!=='dailyTab');});
+$('refreshBtn').onclick=loadData;
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
 </script>
 </body></html>
